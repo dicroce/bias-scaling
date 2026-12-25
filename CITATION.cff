@@ -4,7 +4,7 @@ title: "Scaling convolutional biases for low-light recognition in frozen classif
 type: software
 authors:
   - name: "Anonymous"
-version: "0.1.0-rc.1"
+version: "0.1.0-rc.2"
 abstract: "Reproduction package for a controlled study of first-layer bias scaling, input gain and transfer of channel-specific multipliers under simulated dimming."
 keywords:
   - computer vision

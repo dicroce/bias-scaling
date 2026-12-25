@@ -63,3 +63,7 @@ These commands test the package, check the manuscript tables and replay all 280 
 - [Verification notes](VERIFICATION.md) document the package checks and their limits. [Citation](CITATION.cff) and [rights information](LICENSE) accompany this draft.
 
 Use the top-level commands above for reproduction. The historical modules under source/teach preserve the original study, including research-run safeguards and commands that assume the original repository layout. Do not run those entry points in this standalone copy.
+
+## License
+
+The [MIT License](LICENSE) covers the original Python code only. The authors reserve all rights to the paper, figures, weights, data, results and other original non-code materials. Third-party terms still apply.
