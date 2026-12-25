@@ -1,0 +1,6 @@
+# Preserve bytes for every checksummed file on all platforms.
+* -text
+*.pdf binary
+*.pt binary
+*.npz binary
+*.png binary

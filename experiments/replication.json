@@ -1,0 +1,103 @@
+{
+  "kind": "Local reproducibility check, no new study data",
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "mode": "train",
+    "source": "ea557cd1bd012b5d371d55c21c5cbdf88093fefb"
+  },
+  "checkpoint_hashes": "Hashes here identify regenerated files. The bundled reference hashes are in results/locked.json.",
+  "checkpoints": {
+    "8101": {
+      "seed": 8101,
+      "base_digest": "4e9aaa130d7a34c5a0daac954f35d26d938fcf0b6975caffb8a495946959e40a",
+      "paired_digest": "0b22fcf4e9594b396b04d339d991d81f3ee29d7f2db6e31d51bf921b67783657",
+      "sha256": "76d91258262325c8d6b4956b3b6b0671bd7e4378d612f9405ad9df00624a02ee",
+      "identical_parameters": true
+    },
+    "8102": {
+      "seed": 8102,
+      "base_digest": "81e3d9291743b337f6bcd20f930b7bc1b96356ba727bbdf59b2252a67577b26f",
+      "paired_digest": "74d9983abb1abb16478e35f275b659bc9d1b97fc3336af26027c3fd1da17450a",
+      "sha256": "55b655d4c38fe9391d49d963d42633d8524b0ee08ef8318811f067ca4ea7b6e8",
+      "identical_parameters": true
+    },
+    "8103": {
+      "seed": 8103,
+      "base_digest": "ece304d0e5cbc4d346da8024c4112cb847a707fd1f37ff0d3a1520abc7b00775",
+      "paired_digest": "a78457a0c5499f9ef46490820bc788e1c98cd2a8f1f8ba507c5c9f1ab6c92ec4",
+      "sha256": "0eea2f0df60cf16fd2f4bb4dd7e76c3049828e097b7480493cce3be59f7566b6",
+      "identical_parameters": true
+    },
+    "8104": {
+      "seed": 8104,
+      "base_digest": "05ca58e04696c49475c75cd12c4b10f6c28a36ae01a10069c3f231cde5cc675f",
+      "paired_digest": "35b71cdb850453ab2940d5ac6ac6be17a1bbe25b15814f943fb8c96d39da706d",
+      "sha256": "57ed975eeead2d27d8194d9f4e7a4bc608eca29d1e0ef82747aa37a43538028f",
+      "identical_parameters": true
+    },
+    "8105": {
+      "seed": 8105,
+      "base_digest": "9dee7bfa97610131afe5c6b59660b26ac85efd67dcc28da6ebe260040612a58f",
+      "paired_digest": "047e1f52b47691aff7e630e1edfb725853592c21556dd2635ef0ec8d7c5e4c16",
+      "sha256": "f26c39264aed37128a3d5b4c702576e4ea8c7e552c0f18384079ded4caf51bd8",
+      "identical_parameters": true
+    },
+    "8106": {
+      "seed": 8106,
+      "base_digest": "f638de40062c29c64d30524a92988cdadfcd6a935d0179c7350d676aaed364e1",
+      "paired_digest": "5d269c2296fa58e61fbce031e9f4375fd2937ec1320aabf625c7f9b7330d8c3f",
+      "sha256": "cd908ce84b575c377896e9407d4f86e9b56336052a5e1eb143220be2f2eefa06",
+      "identical_parameters": true
+    },
+    "8107": {
+      "seed": 8107,
+      "base_digest": "5928418ebf311ff52d43b5b9ad3686a88b797a8cb3f2f0a35e74dae07429178a",
+      "paired_digest": "239b640ecc2b13b14a0a047beb2e9577cd6d72f2414e354cfbe4c42d50cf0c2b",
+      "sha256": "f154a46ffc6eac22086a814270cca753bc529f20d2734638aefa8e098c10b2e5",
+      "identical_parameters": true
+    },
+    "8108": {
+      "seed": 8108,
+      "base_digest": "43c6f831738399baefb2b07e17e8110056e9d42fec40668db4f72f695e0521d3",
+      "paired_digest": "d9e02658cbd8e303a11db3af2f8622cd9fb89aea56a8265c4faa0749b776c12e",
+      "sha256": "133e3bdf68a850a05220712a04b5453c4d7b79614ed52481e78755ce25ea26bc",
+      "identical_parameters": true
+    },
+    "8109": {
+      "seed": 8109,
+      "base_digest": "ae8a2f3e59cf9ef171a1428d33a6a908369ec9941f3eb3be08290ad1320ced2e",
+      "paired_digest": "f2a105a5085dee882dd7c0020f57427f2a12e935b6991cf31ce69fb8e5cf8544",
+      "sha256": "cd89b5b8f41875564edfd9486ada7d9a74a6668ed1eca8b46901ac6fed08e3fd",
+      "identical_parameters": true
+    },
+    "8110": {
+      "seed": 8110,
+      "base_digest": "d33478bcd5e2b2b6f63f8e7566258c1340087869419b0a04876b953899d199f5",
+      "paired_digest": "8f85b2da2974abb423ddbb58e9b46ee9a19ca23f923ad038807a41e5cdb088be",
+      "sha256": "e64e8372a6ca585f57afd07a8dd61c1f16d8bc018403b2c6cfe882cd06222aa7",
+      "identical_parameters": true
+    },
+    "8201": {
+      "seed": 8201,
+      "base_digest": "ffddbd8842b2a8348f390c5424569fcd4901d1dd6901e1161fa3c17e2936b5a3",
+      "sha256": "00fad144b2821f6775eeff7df382a185920bf943015e0990e8471f259fc2b54c",
+      "identical_parameters": true
+    },
+    "8202": {
+      "seed": 8202,
+      "base_digest": "afd25acd45b90422b98ad82a50da886ee61988af3f435d1ebdd70eb3fc345ed6",
+      "sha256": "9c34ed2ab45f910decf2a173f8e5057f3d77dc5210f835bfa4fbc711f9cdf1c3",
+      "identical_parameters": true
+    },
+    "8203": {
+      "seed": 8203,
+      "base_digest": "46e40d8b491836cb4d417fd3f4b144f033dda959ca69d55793fc663f0e0e931d",
+      "sha256": "3d0bc4dd356b4dd9b97fe199eddb9334fbb2b1586bdae4870e6bb3b21a2d9399",
+      "identical_parameters": true
+    }
+  },
+  "prediction_array_differences": {},
+  "complete_summary_matched": true
+}

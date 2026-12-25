@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Unpublished research draft. Author attribution is pending. Please request the final citation before citing."
+title: "Scaling convolutional biases for low-light recognition in frozen classifiers"
+type: software
+authors:
+  - name: "Anonymous"
+version: "0.1.0-rc.1"
+abstract: "Reproduction package for a controlled study of first-layer bias scaling, input gain and transfer of channel-specific multipliers under simulated dimming."
+keywords:
+  - computer vision
+  - illumination
+  - group normalization
+  - reproducibility
