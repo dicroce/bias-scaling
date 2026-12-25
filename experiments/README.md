@@ -8,15 +8,15 @@ The [internal validation plan](FINAL_VALIDATION.md) was recorded before fitting.
 |---|---|---|
 | Prospective plan | c90a08b | Protocol bytes matched to the training lock |
 | Validation | ea557cd1bd012b5d371d55c21c5cbdf88093fefb | Original teach package, teacher.json and dependency pins |
-| Paper | d71ba6be9a61644e08495e9e139693f1487c0013 | Manuscript, PDF, illustrations and evidence for Experiments 8–8H |
+| Original paper | d71ba6be9a61644e08495e9e139693f1487c0013 | Manuscript, PDF, illustrations and evidence for Experiments 8–8H |
 
-The release adds a standalone driver, package tests, and a temporary-directory development replay. The table checker resolves files relative to the paper directory. The training, rendering, model, prediction and numerical analysis functions are the original source. The standalone driver calls them directly and writes independent output directories instead of using the original Git-bound research workflow. It verifies files against SHA256SUMS before work begins. Checksums detect changes against this copy of the manifest. They do not authenticate the origin of a download.
+The current manuscript revises that draft following review. Section 9 and the multiplier counts in Section 6 are post hoc. The release adds a standalone driver, package tests, and a temporary-directory development replay. The table checker resolves files relative to the paper directory. The training, rendering, model, prediction and numerical analysis functions are the original source. The standalone driver calls them directly and writes independent output directories instead of using the original Git-bound research workflow. It verifies files against SHA256SUMS before work begins. Checksums detect changes against this copy of the manifest. They do not authenticate the origin of a download.
 
 The [original lock](../results/locked.json) stores the shared research configuration. Its legacy config.seeds and config.panel fields are defaults used by other experiments. For the final evaluation, the explicit seed lists in validation.py and panel seed 8451 in validation_run.py take precedence. The saved prediction arrays also identify the actual seeds used.
 
 ## Methods and denominators
 
-| Paper | Records | Units |
+| Original paper | Records | Units |
 |---|---|---|
 | Sections 1–5 and Appendix A | [Development evidence](../paper/evidence/) | Exploratory panels reused while developing the method |
 | Section 6 and Table 3 | original, rule, gain, clipped | Ten synthetic classifiers or three CIFAR-10 classifiers |
@@ -41,3 +41,11 @@ Accuracy is expressed in percent. Contrasts use percentage points before roundin
 Each new output folder contains the environment, per-panel predictions, a summary and a differences file on completion. An empty differences object means all compared arrays agree. A training run additionally writes replica.json and its own checkpoints. The identical_parameters field compares tensor values rather than serialized file bytes. A fresh run may differ across hardware. Preserve the observed files instead of changing the reference evidence.
 
 The original experiment commands and their safeguards remain in the source for inspection. Replicating the work here does not reopen the original research run or add training seeds to its statistical analysis. The historical curriculum project preceding Experiment 8 is outside the scope of this release.
+
+## Post hoc evidence
+
+The reviewer suggested brightening images below a training mean in linear light and supplied two scripts. The standalone [replay](../posthoc_exposure.py) implements the comparisons without requiring those files. Synthetic targets use the daylight portions of 20 batches from stream 18101. Photograph targets use all 50,000 training images. Both pipelines floor the denominator at 1e-8, restrict gain to at least one and clip before returning floating-point pixels. Encoded mean matching skips decoding and re-encoding. The shape intervals repeat the original paired bootstrap.
+
+Table 9 uses the archived three-exposure models and fresh daylight-only fits on the same 300 batches of underlying scenes. Dropping the dim versions reduces the batch size from 96 to 32. The replay uses two CPU threads for this check. Each output row stores counts in Table 9 order, with axes for classifier, method, correction off/on and reference/1/64. The original reviewer log also records a single diagnostic refit of a three-exposure model. That refit was excluded from the table.
+
+The locked study summary and checksums retain their original values. The new records provide no independent test set or public preregistration.

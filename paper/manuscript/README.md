@@ -1,6 +1,6 @@
 # Building the paper
 
-The submitted draft in this local package is [PAPER.pdf](../PAPER.pdf). Its editable source is [PAPER.md](../PAPER.md). The original manuscript revision is d71ba6b. Figure and table numbers refer to that version. For the top-level numerical audit see the [release instructions](../../README.md).
+The revised [PDF](../PAPER.pdf) and [Markdown source](../PAPER.md) include post hoc analyses in Section 9. Figures 1 and 8 use the post hoc records. For the numerical audit see the [release instructions](../../README.md).
 
 ## Check the tables
 
@@ -10,7 +10,7 @@ From the repository root with the project environment active, run
 python paper/manuscript/check_tables.py
 ~~~
 
-The checker compares table values with archived development CSVs, the held-out summary and the empirical development intervals. It does not generate new predictions.
+The checker compares table values with archived development CSVs, the held-out summary, the empirical development intervals and the post hoc records. It does not generate new predictions.
 
 ## Optional rebuild
 
@@ -24,6 +24,7 @@ Push-Location paper
 try {
   python -m manuscript.figures
   python -m manuscript.design
+  python -m manuscript.exposure
   python manuscript/intervals.py
   python manuscript/check_tables.py
   python manuscript/build.py

@@ -1,18 +1,18 @@
-# Scaling convolutional biases for low-light recognition in frozen classifiers
+# Bias scaling and exposure normalization in frozen image classifiers
 
 Tony Thomas Di Croce
 
 ## Abstract
 
-Can a frozen classifier recover recognition when the image dims but its learned biases stay fixed? We scaled the first convolution’s biases using the strength of its response to each image. At 1/64 intensity, accuracy on held-out synthetic shapes rose from 19.11% to 55.28% across ten classifiers, with daylight accuracy unchanged at 97.41%. On digitally dimmed CIFAR-10 photographs, accuracy rose from 15.07% to 58.41% across three classifiers. Amplifying the input using the same measurement achieved nearly identical accuracy on both tasks.
+A dim image can retain evidence that a trained classifier fails to use. We tested how much recognition a frozen convolutional network could recover by changing the balance between its image response and its learned biases. At 1/64 linear intensity, scaling the first convolution’s biases raised accuracy from 19.11% to 55.28% on synthetic shapes and from 15.07% to 58.41% on digitally dimmed CIFAR-10 photographs. Reciprocal gain on the encoded input gave nearly the same accuracy, as an analysis of Group Normalization helps explain.
 
-On synthetic shapes, fitting 112 fixed bias multipliers raised accuracy at 1/64 intensity from 19.11% to 81.82%. A controller that chose those multipliers per image reached 88.36%. Across three exposures, the controller averaged 95.16%, ahead of fixed recalibration (91.92%) and behind full fine-tuning (97.67%). When transferred without channel alignment to other classifiers, its mean fell to 65.42%. A learned first-layer scalar fell from 83.98% to 81.26%, reversing their ranking.
+In a post hoc comparison on the same images, we decoded each input to linear light, brightened images below a training-set mean and re-encoded them. This simple correction reached 93.17% on shapes and 63.40% on photographs at 1/64 intensity. A supervised channel controller reached 88.36% on shapes and did better at the two brighter exposures. Bias scaling reveals sensitivity to signal strength. Under uniform simulated dimming, much of the lost accuracy was recoverable before the image reached the classifier.
 
 ## 1   Introduction
 
 At dusk, a driver may recognize an approaching car from a pair of headlights long after its paint color and the contours of its body have disappeared from view. A similar distinction arises when looking at a city skyline at night. Rows of illuminated windows can reveal the outline of a skyscraper and the spacing of its floors while giving little indication of the color or material of its facade. The same image can support a confident answer to one question and leave another unresolved.
 
-For a classifier that fails to recognize an object in dim light, two explanations are possible. The image may have lost the evidence needed to distinguish the object from plausible alternatives. Alternatively, useful evidence may remain, but the classifier may have difficulty using it at the reduced signal level. These explanations can coexist. To separate them experimentally, we can hold a dim image fixed and ask whether a change inside the classifier alters its prediction.
+When recognition fails, the image may have lost essential detail, or a classifier may have difficulty using the detail that remains. Both can happen together. We can test the second possibility by holding the recorded pixels fixed and changing how the classifier processes them. We can also ask how much a simple correction to those pixels achieves on its own.
 
 We encountered this question while studying how the selection and ordering of training examples affect visual recognition. In an exploratory comparison (Experiment 8), a three-layer convolutional neural network (CNN) and a small residual network trained on the same mixture of examples both exceeded 98% accuracy in daylight. When we reduced the intensity of the same synthetic scenes to 1/64 of daylight, mean accuracy across three paired training seeds fell to 20.18% for the CNN and 95.99% for the residual network. The second network’s performance showed that the dim images still contained enough information for accurate recognition. How much of that information could the first network use without further training?
 
@@ -24,19 +24,19 @@ The two networks differed in depth, downsampling and several other design choice
 
 A familiar way to represent a bias is as a learned weight connected to an input whose value is always 1.0. As an image dims, the response of a filter to the image can shrink while the contribution from this constant input stays fixed. What would happen if we let the input vary with the strength of the image response?
 
-We hypothesized that some of the CNN’s errors could be reversed using features it had already learned. To test this, we froze the classifier and changed only the multiplier applied to its first-layer biases. An improvement on the same images would show that the existing filters could support better recognition under a different setting. It would leave open whether that setting could be chosen automatically or shared across classifiers.
+We froze the classifier and varied the multiplier on its first-layer biases. Any recovery would show that the trained filters could support better recognition. It would leave open whether the same recovery was possible by amplifying the input.
 
-### Contributions
+### Two ways to amplify an image
 
-We first ask whether a frozen classifier can use evidence that survives dimming. Scaling the bias recovered recognition. Amplifying the input by the reciprocal factor achieved similar accuracy. Section 2 derives the conditions under which the two operations agree exactly.
+The distinction between two input comparisons matters. To isolate the role of the bias, we first multiplied the classifier’s input by the reciprocal of the bias multiplier. This gain acts on the encoded pixel values seen by the network. Section 2 derives the conditions under which the two interventions agree.
 
-How much of a trained network must change when illumination changes? We held all 24,328 classifier parameters fixed and fitted just 112 numbers, one multiplier per convolutional bias. Those constants recovered much of the lost accuracy on synthetic shapes. Choosing the multipliers from a single image statistic improved accuracy further. We then asked which learned adjustments could be reused on a different classifier without aligning its channels (Figure 1).
+To compensate for the simulated exposure change, we later tried applying gain in the same linear space in which we dimmed the scenes. We estimated gain from image brightness, without knowing the exposure. A matched version used the encoded pixels instead. Figure 1 shows how much the choice of space mattered at the lowest intensity.
 
-Section 5 traces the discovery on development data. Sections 6–8 report a separate evaluation with new classifier seeds and previously unseen identities. We fixed the comparisons before scoring. Appendix A reports the exploratory studies that informed those decisions.
+Section 5 traces the exploratory work. Sections 6–8 report the internally planned validation, including fitting 112 bias multipliers and testing their portability. Section 9 reports post hoc comparisons prompted by review of those results. They reuse the same test images.
 
-![Mean accuracy for controllers evaluated on their own and other classifiers](manuscript/transfer.png)
+![Accuracy as simulated intensity falls on shapes and CIFAR-10](manuscript/exposure.png)
 
-*Figure 1. The ranking reverses after transfer. Held-out synthetic accuracy averaged over three exposures and ten receiving classifiers. For each recipient we averaged the nine other controllers of the same type. Each line connects two evaluations of the same controller design.*
+*Figure 1. Top-1 accuracy at three intensities, averaged across classifiers. Asterisks mark the two post hoc mean-matching methods. Both can brighten an image but never darken it. The reference is a daylight rendering or the original photograph.*
 
 <!-- page -->
 
@@ -136,9 +136,9 @@ This is one-sided automatic gain control. A response of 0.024 receives a gain of
 
 ### Side information and the first convolution
 
-A constant-valued image channel offers another way to implement the bias input in Section 2. Kang, Dhar and Chan [2] describe this interpretation for their CNN-X baseline. They replicate side information across the image and concatenate it with the visual input. Their main adaptive convolution model also allows side information to change filter weights.
+Kang, Dhar and Chan [2] describe a constant image channel as an extra bias input in their CNN-X baseline. They replicate side information across the image and concatenate it with the visual input.
 
-For a side channel with constant value t, a filter K on that channel contributes t times the sum of its coefficients wherever the receptive field lies entirely inside the image. If that sum equals the stored bias b, choosing t = α − 1 adds exactly the correction needed to turn b into αb. Zero padding can change the sum at the image boundary. Directly scaling the intercept applies the same correction at every location.
+A channel of value t contributes t times the sum of its filter coefficients away from padded boundaries. If the sum is b, setting t = α − 1 gives the correction from b to αb. Scaling the intercept directly avoids boundary effects.
 
 ### Conditional filters and feature shifts
 
@@ -148,17 +148,17 @@ $$
 (1-\alpha)Wx+\alpha(Wx+b)=Wx+\alpha b
 $$
 
-FiLM [4] applies a conditional scale and shift to each feature channel. Starting from Wx + b, a unit scale and a shift of (α − 1)b in each channel implement the channelwise version before GroupNorm. LAConv [5] also predicts a bias vector from pooled features for image fusion. Our controller is more restricted. Each effective bias lies between zero and its stored value. A zero bias remains zero, and a nonzero bias cannot change sign.
+FiLM [4] can implement the same operation per channel with unit scale and shift (α − 1)b before GroupNorm. LAConv [5] predicts a bias from pooled features for image fusion. Our multipliers can only attenuate a stored bias or leave it unchanged. Squeeze-and-Excitation [10] instead recalibrates feature responses, and BitFit [11] updates bias parameters in language models.
 
-### Removing biases or conditioning a frozen network
+### Where and when adaptation occurs
 
-Mohan et al. [6] remove additive constants throughout a denoising network to obtain a predictable response to input scaling. Our classifier retains its learned offsets and normalization layers. Section 2 shows why even a single scalar adjustment can resemble input gain and why the same argument generally fails for channelwise adjustments.
+De Vries et al. [7] condition normalization scales and shifts on language. Tent [13] updates channelwise affine parameters online by minimizing prediction entropy on test batches. Our controllers learn from labeled training scenes and run on one test image without optimization. A bias before GroupNorm can also change the variance used for other channels.
 
-Other work varies where the correction enters a frozen system. De Vries et al. [7] use language to condition the scales and shifts of batch normalization in a pretrained visual network. A change to a convolutional bias before GroupNorm can also change the variance used to normalize other channels. Low-FaceNet [8] uses recognition loss through a frozen face recognizer to help train an image enhancement network. Here recognition loss trains a controller that acts inside the classifier.
+Mohan et al. [6] remove additive constants to control the scaling behavior of a denoiser. Saied and Fleuret [15] obtain normalization equivariance by normalizing the input and undoing that normalization on the output of an image-to-image model. Our classifier produces class scores. We test its accuracy after one-sided input gain without claiming exact equivariance.
 
-### The question tested here
+### Illumination correction before recognition
 
-Squeeze-and-Excitation [10] recalibrates feature responses by channel. BitFit [11] adapts language models by updating bias terms. Here each multiplier can only attenuate an existing convolutional bias or leave it unchanged. We ask how much a fixed set of multipliers achieves, what a single image measurement adds and how well a learned controller transfers.
+ALCN [14] learns image-dependent parameters for local contrast normalization using recognition performance. Low-FaceNet [8] uses a frozen face recognizer to train an enhancement network. Our post hoc control uses one global gain estimated from a training-image mean. This choice directly tests a uniform exposure change and cannot correct different regions independently.
 
 <!-- page -->
 
@@ -247,9 +247,9 @@ A fitted constant tested the benefit of responding to individual images. A 204-u
 
 We measured top-1 accuracy on matched images. For the three-exposure mean, we weighted daylight, 1/8 and 1/64 equally. We computed differences within classifier before averaging across training seeds. Repeated views and noise draws shared the same underlying objects.
 
-During development we compared controllers on five classifiers and reused the same views to choose follow-up questions. Those results are exploratory. We then documented an internal protocol, trained ten fresh synthetic classifiers and locked all checkpoints before opening either test panel. We recorded the plan internally without public preregistration.
+We reused development views to choose follow-up questions. We then recorded an internal protocol and locked new checkpoints before scoring. There was no public preregistration. Section 9 and the multiplier counts in Section 6 were added after we examined both panels.
 
-The primary comparison was the hand-written rule against the original classifier on held-out synthetic shapes. We required a gain of at least two percentage points at 1/64 and a daylight change of at least −1 point. For support, both lower bounds of the descriptive 95% intervals had to meet those thresholds. An upper bound below either threshold indicated a miss. Other outcomes were inconclusive. Appendix B describes the paired bootstrap. The CIFAR-10 check and all other comparisons were secondary.
+The primary comparison was the hand-written rule against the original classifier on held-out synthetic shapes. We required a gain of at least two percentage points at 1/64 and a daylight change of at least −1 point. For support, both lower bounds of the descriptive 95% intervals had to meet those thresholds. An upper bound below either threshold indicated a miss. Other outcomes were inconclusive. Appendix B describes the paired bootstrap. The CIFAR-10 check and other planned comparisons were secondary.
 
 <!-- page -->
 
@@ -261,7 +261,7 @@ At 1/64 intensity, a deeper network without convolutional biases or residual con
 
 In a three-seed screen (8A), widening the original classifier raised accuracy to 20.91%. Removing only the 16 first-layer biases before training raised accuracy to 61.43%. We matched the initial values of all shared parameters and used identical training batches. Removing the remaining convolutional biases as well gave 61.25%.
 
-The filters could have learned different features in the absence of those 16 biases. Could the filters in the original classifier already support recognition in dim light?
+Removing every convolutional bias still left a 36.09-point gap to the deeper model. Training could also change the filters themselves. We therefore tested the original classifier without retraining. This isolates an inference effect while leaving the architectural gap unresolved.
 
 ### 5.2   Changing the bias after training
 
@@ -285,9 +285,9 @@ Retaining a fixed quarter of the bias yielded 62.91% at 1/64, but daylight accur
 
 ### 6.1   Does the rule work on new objects?
 
-We trained ten new classifiers using the recipe in Section 4.2. Each saw the same training identity pool with a different initialization and training stream. The held-out panel contained 30 new identities per class and eight views per identity, giving 1,920 views per exposure. We reused the original denominator of 0.12 without calibration.
+Ten new classifiers saw the same training identity pool with different initializations and training streams. The panel contained 30 unseen identities per class and eight views per identity, giving 1,920 views per exposure. We retained the denominator of 0.12.
 
-At 1/64 intensity, all ten classifiers improved. The mean gain was **36.16 percentage points** (descriptive 95% bootstrap interval 27.23 to 45.01), with individual gains of 11.15 to 60.57 points. Daylight accuracy was unchanged for every seed (interval 0.00 to 0.00). Both lower bounds met the primary criteria. The gain was smaller than the 47.89 points observed during development.
+All ten improved at 1/64. The mean gain was **36.16 percentage points** (descriptive 95% interval 27.23 to 45.01), ranging from 11.15 to 60.57 across classifiers. The daylight change was zero (interval 0.00 to 0.00). Both lower bounds met the primary criteria. The rule was designed to leave sufficiently strong responses alone. A post hoc check found a multiplier of exactly one in 99.93% of the 19,200 daylight cases, and no daylight prediction changed.
 
 *Table 3. Held-out accuracy (%) without additional training. The same image measurement determined both bias scaling and input gain. The CIFAR-10 reference is the unmodified photograph.*
 
@@ -302,7 +302,7 @@ At 1/64 intensity, all ten classifiers improved. The mean gain was **36.16 perce
 | CIFAR-10, input gain | 65.27 | 63.18 | 58.42 | 62.29 |
 | CIFAR-10, clipped gain | 65.29 | 63.16 | 58.49 | 62.31 |
 
-### 6.2   Would amplifying the input suffice?
+### 6.2   Matched gain on encoded pixels
 
 We used the same first-layer measurement to set either the bias multiplier or the reciprocal input gain (Section 2). We computed α once from each encoded image x and fed x/α to the unchanged classifier, either directly or clipped to [0, 1], without re-encoding. No α was zero. Both gain conditions retained the original ε, so the identity in Section 2 did not guarantee a match.
 
@@ -312,7 +312,7 @@ At 1/64 intensity, scaling the bias trailed unclipped gain by 0.10 points on sha
 
 We trained three ten-class CNNs on the 50,000 original CIFAR-10 training images [9]. For each of the 10,000 test photographs we inverted the sRGB transfer function, scaled linear intensity and re-encoded to eight bits. We preserved the original bytes for the reference condition.
 
-At 1/64, the rule gained 41.61, 45.80 and 42.62 points. Accuracy on the original photographs changed by −0.35, −0.48 and 0.00 points, respectively. The mean gain of 43.34 points and reference loss of 0.28 met the same two-point gain and one-point loss criteria. Unclipped gain again performed similarly. These images simulate dimming of a photograph. Real nighttime exposures may differ.
+At 1/64, the rule gained 41.61, 45.80 and 42.62 points. Reference changes were −0.35, −0.48 and 0.00 points. The mean gain of 43.34 and reference loss of 0.28 met the same criteria. A post hoc check found that the multiplier was one in 75.26% of reference cases. The rule changed 667 of 30,000 predictions.
 
 <!-- page -->
 
@@ -329,7 +329,7 @@ For each classifier we supplied all six adaptation methods with the same 28,800 
 | Method | Daylight | 1/8 | 1/64 | Mean |
 |---|---:|---:|---:|---:|
 | Original | 97.41 | 88.03 | 19.11 | 68.18 |
-| First-layer scalar | 97.33 | 95.48 | 59.13 | 83.98 |
+| First-layer scalar | 97.33 | 95.48 | 59.12 | 83.98 |
 | Per layer | 97.48 | 95.64 | 61.60 | 84.91 |
 | Per layer, wider | 97.60 | 95.58 | 60.90 | 84.69 |
 | 112 fitted constants | 96.33 | 97.59 | 81.82 | 91.92 |
@@ -356,7 +356,7 @@ Full fine-tuning achieved the highest accuracy at every exposure. Its lead over 
 
 <!-- page -->
 
-## 8   Does the best controller transfer?
+## 8   A check on transfer without alignment
 
 ### 8.1   Changing the receiving classifier
 
@@ -390,31 +390,122 @@ $$
 \Pi(a\odot b)=(\Pi a)\odot(\Pi b)
 $$
 
-A shared multiplier satisfies Πa = a. Unequal multipliers can change the result if applied in their original order. Even functionally identical classifiers can therefore respond differently to the same channel controller.
+Scalar multipliers satisfy Πa = a. Unequal multipliers can fail even on a permuted copy of the same classifier. The reversal is therefore a check on direct reuse. Without an alignment experiment we cannot tell how much of the loss comes from channel order.
 
 <!-- page -->
 
-## 9   Discussion
+## 9   Post hoc tests of exposure correction
 
-### 9.1   What did the dim images still contain?
+### 9.1   Matching the training mean
 
-The opening example asked whether an object can remain recognizable after much of its appearance has faded. The held-out results give a partial answer. At 1/64 intensity, the original synthetic classifiers recognized about one image in five. The same filters classified more than half correctly after a single adjustment. All three CIFAR-10 classifiers also improved under simulated dimming. These tests address class recognition. They do not tell us which attributes of an individual object remain visible.
+After seeing the held-out results, we asked whether input gain would work better in the space in which we dimmed the images. This comparison reuses both test panels. We made no changes to the original checkpoints, scoring rules or validation results.
 
-The gain comparison helps explain why the adjustment worked. Scaling the bias and amplifying the image both change the relative size of the image response and the bias. Their close agreement on two tasks is consistent with the normalization analysis in Section 2. The evidence supports a role for that relative scale. Neither panel showed the planned accuracy advantage for bias scaling over matched gain. Both methods used the classifier’s response to set the adjustment.
+Let x be the recorded RGB values divided by 255. For the linear method, D decodes sRGB and E encodes it. For the encoded control both functions are the identity. We averaged all channels and pixels of each training image in the chosen space and used the average of those means as the target T. For each test image we computed
 
-### 9.2   What was specific to a classifier?
+$$
+u=D(x),\qquad g=\max\left(1,\frac{T}{\max(\mathrm{mean}(u),10^{-8})}\right),\qquad x'=E(\min(gu,1)).
+$$
 
-The 112 constants were fixed across images but fitted separately for each classifier using 28,800 labeled presentations. Their small number describes how few values we needed to learn for substantial recovery. It says little about how few examples would suffice. The dynamic controller learned 1,024 parameters to produce 112 multipliers. Full fine-tuning performed best when all classifier weights could change.
+The gain can only brighten. Clipping can leave the output below the target. We used floating-point outputs without a second round of byte quantization. Neither method uses labels, the true exposure or a paired reference image at inference.
 
-Transferred channel control fell below the original mean of 68.18% and lost 6.33 points in daylight. The hand-written rule averaged 82.20% without a donor. Its 0.94-point lead over the transferred scalar leaves their ordering uncertain. Both use a response statistic that survives the channel permutations in Section 8.3. The channel controller also relies on which feature occupies each position. Our direct swaps cannot distinguish the effect of misalignment from differences in learned features, bias values or response distributions.
+The targets came from 640 daylight training renders and all 50,000 original CIFAR-10 training images. The linear and encoded means were 0.10771 and 0.21497 for shapes and 0.26292 and 0.47336 for photographs. Both methods used the same training images within each panel.
 
-### 9.3   Scope and limitations
+*Table 7. Post hoc mean matching on the frozen classifiers. Accuracy (%) uses the same images and exposure weights as Tables 3 and 4. Each pair differs only in the space used for measurement and amplification.*
 
-All held-out classifiers used the same small CNN architecture. All synthetic training runs drew from the same identity pool. CIFAR-10 extended only the scalar comparison to photographic content, with three seeds and an original accuracy of 65.54%. Uniform digital dimming omits changes in optics, exposure control and sensor noise. In the exploratory sensor simulation, layerwise control overtook channel control at 1/256 intensity (Appendix A.3). Consider the headlights in the opening example. A camera can record a bright pair of lamps and a pedestrian in deep shadow in the same frame. Our controller sees one response magnitude for the whole image. We did not test whether it can preserve recognition in both regions, localize objects or support safe driving decisions.
+| Panel and method | Reference | 1/8 | 1/64 | Mean |
+|---|---:|---:|---:|---:|
+| Shapes, encoded mean | 97.53 | 96.61 | 77.13 | 90.42 |
+| Shapes, linear mean | 97.57 | 97.46 | 93.17 | 96.07 |
+| CIFAR-10, encoded mean | 64.42 | 62.10 | 56.17 | 60.90 |
+| CIFAR-10, linear mean | 64.52 | 64.26 | 63.40 | 64.06 |
 
-### 9.4   Conclusion
+### 9.2   Does the processing space matter?
 
-On both held-out panels, one image-dependent scalar improved recognition without further training. Matched input gain produced similar accuracy. For a particular frozen classifier, separate channel adjustments learned from labels improved on fixed recalibration. The channel controller also outperformed a learned scalar on its own classifier, but the scalar transferred better.
+At 1/64, linear mean matching beat encoded mean matching by 16.05 points on shapes and 7.22 on photographs. Every classifier favored linear gain at that intensity. The paired synthetic interval was 10.95 to 21.67 points. This contrast tests the space used for the whole correction, including how gain is estimated.
+
+Changing the gain estimate alone also mattered. With clipping in both cases, encoded mean matching scored 77.13% against 55.43% for response-based gain on shapes, yet scored 56.17% against 58.49% on photographs. The choice of statistic helped on one panel and hurt on the other.
+
+<!-- page -->
+
+### 9.3   How much did the controller add?
+
+At 1/64, linear mean matching reached 93.17% on shapes, compared with 88.36% for the channel controller and 94.27% for full fine-tuning. The simple correction beat the controller on nine of ten classifiers. At both brighter exposures the controller led by about one point.
+
+*Table 8. Linear mean matching minus the channel controller on the same synthetic images, in percentage points. Intervals use the paired bootstrap in Appendix B. Wins count classifiers with a positive difference.*
+
+| Exposure | Change | Lower 95% | Upper 95% | Wins out of 10 |
+|---|---:|---:|---:|---:|
+| Reference | −1.02 | −1.54 | −0.55 | 0 |
+| 1/8 | −1.06 | −1.56 | −0.59 | 1 |
+| 1/64 | +4.81 | +2.30 | +7.12 | 9 |
+| Mean | +0.91 | −0.02 | +1.77 | 8 |
+
+The interval for the three-exposure mean includes zero. The clearest advantage of linear correction was at the lowest intensity. These comparisons cannot tell us which transformation the controller learned.
+
+![Paired changes for ten classifiers at low intensity and across exposures](manuscript/paired_exposure.png)
+
+*Figure 8. Each number identifies the same classifier in both panels, in seed order 8101–8110. Positive values favor linear mean matching. Negative values favor the channel controller. Classifier 2 favored the controller by 3.44 points at 1/64.*
+
+### 9.4   What happened on photographs?
+
+At 1/64 intensity, linear mean matching beat the bias rule by 4.61, 4.26 and 6.09 points on the three classifiers. Its mean accuracy of 63.40% was 2.15 points below the original classifier on unmodified photographs. The gain over the bias rule averaged 4.99 points at 1/64 and 1.77 points across exposures.
+
+On unmodified photographs the correction reduced accuracy from 65.54% to 64.52%. Its 1.02-point loss fell just outside the original one-point tolerance. The bias rule lost 0.28 points. We use that tolerance for context because we chose the new comparison after examining both test sets. We did not train a channel controller for photographs.
+
+Relative to the bias rule, the changes on unmodified photographs in seed order were −1.30, +0.04 and −0.97 points. The choice between methods depends in part on the cost of changing a correctly exposed image.
+
+<!-- page -->
+
+### 9.5   Did the controller need dim examples?
+
+The original classifier often saw textures associated with a particular class. During adaptation, the texture was sampled independently of class. Could extra training on these scenes, even in daylight, explain the controller’s improvement?
+
+We repeated the fitting procedures on the ten synthetic classifiers with the same 300 updates and 32 underlying scenes per update. We kept only the daylight rendering of each scene. This preserved the scene sequence and removed both dim views, reducing the batch size from 96 to 32 and the total presentations from 28,800 to 9,600. The comparison therefore changes exposure diversity and presentation count together.
+
+*Table 9. Post hoc synthetic checks. Each entry is accuracy (%) at the indicated exposure. The rightmost pair repeats the evaluation after linear mean matching. “All” denotes the original three-exposure fit. The unadapted classifier is included for reference.*
+
+| Adaptation | Fit | Day | 1/64 | Corrected day | Corrected 1/64 |
+|---|---|---:|---:|---:|---:|
+| None | — | 97.41 | 19.11 | 97.57 | 93.17 |
+| Constants | All | 96.33 | 81.82 | 95.85 | 86.32 |
+| Constants | Day | 98.59 | 28.80 | 98.62 | 92.72 |
+| Channel | All | 98.59 | 88.36 | 98.51 | 93.18 |
+| Channel | Day | 98.78 | 23.48 | 98.86 | 94.05 |
+| Fine-tuning | Day | 99.46 | 17.61 | 99.50 | 95.89 |
+
+The daylight-only channel fit reached 98.78% in daylight, slightly above the 98.59% achieved with all three exposures. At 1/64 it reached just 23.48%, compared with 88.36% for the three-exposure fit. Thus extra daylight training reproduced the small daylight improvement but left most dark errors in place. The test cannot isolate texture sampling from other effects of additional training.
+
+### 9.6   Combining exposure correction with adaptation
+
+After linear correction, the original classifier and its three-exposure channel controller scored 93.17% and 93.18% at 1/64. A daylight-only channel fit reached 94.05% on the corrected images. The corresponding daylight-only fine-tuned classifier reached 95.89%, although it scored only 17.61% on uncorrected dark inputs.
+
+These combinations were exploratory. We did not test every pairing, including linear correction with the three-exposure fine-tuned model. The near tie for the original channel controller does not establish equivalence or show that it learned to perform exposure correction.
+
+<!-- page -->
+
+## 10   Discussion
+
+### 10.1   What did the dim images still contain?
+
+On the synthetic panel, an unchanged classifier recognized only one in five shapes at 1/64 intensity. It recognized more than nine in ten after a single global exposure correction. The recorded pixels therefore retained considerable evidence of class identity. These scores say little about the recoverability of color, texture or other individual attributes.
+
+There is a reason this correction works especially well here. Suppose a scene with linear mean m is dimmed by a uniform factor d. Ignore quantization and clipping. When the gain is active and the mean is above the numerical floor, the estimated gain is T/(dm). Applying it to the dimmed scene cancels d. The corrected scene is scaled by T/m, so a naturally dark object can still be brightened too much. Multiplying encoded values generally does not cancel the same factor across the sRGB transfer curve.
+
+### 10.2   What did the bias experiment establish?
+
+The frozen sweep shows that changing the relative strength of a learned offset can rescue predictions. The close numerical agreement with reciprocal gain explains why this result alone provides little reason to prefer an internal adjustment. The derivation concerns the first normalization layer. It does not explain the full architectural difference in Section 5.
+
+Fitting 112 constants recovered substantial accuracy using 28,800 labeled presentations. A small number of adjustable values need not imply a small data requirement. The channel controller improved on those constants under matched training. Its advantage over a scalar disappeared when we swapped controllers between classifiers. Direct swaps test reuse without alignment. They leave the potential benefit of alignment open.
+
+### 10.3   Scope and limitations
+
+All validation models used one small CNN. The three CIFAR-10 models averaged 65.54% on the original photographs. The post hoc tests reuse images that motivated the comparisons. Their intervals describe variation within this study and cannot account for selecting the methods after inspection.
+
+A single gain cannot independently adjust bright headlights and a pedestrian in shadow. Our simulation also omits changes in camera processing, motion and sensor noise. The exploratory noise test in Appendix A.3 changed the ordering of controllers. A dataset with separate real daytime and nighttime photographs, such as CODaN [16], would test a different question. These experiments establish no night-driving capability.
+
+### 10.4   Conclusion
+
+Bias scaling exposed a sensitivity of frozen classifiers to the strength of their inputs. At 1/64 intensity, linear-light mean matching alone outperformed the bias rule on both panels and the uncorrected channel controller on shapes. Some combinations of correction and adaptation went further. The tradeoffs at brighter exposures and the post hoc design limit that conclusion to the conditions studied.
 
 <!-- page -->
 
@@ -555,17 +646,19 @@ We generated 10,000 paired bootstrap replicates with random seed 8452. Each draw
 
 ### Data and code availability
 
-The project includes code, development records and held-out results. The internal plan was recorded before validation training (revision c90a08b). The implementation and environment were fixed at revision ea557cd. The validation archive holds weights, hashes, predictions and summaries for Sections 6–8. The CIFAR-10 images are available from the dataset authors [9].
+The [research repository](https://github.com/dicroce/bias-scaling) contains the original study snapshot. The internal plan and implementation identifiers c90a08b and ea557cd refer to the working repository. The public snapshot does not preserve that history or independently establish when the plan was written. CIFAR-10 is available from its authors [9].
 
 ### Verification
 
-All 13 classifier checkpoints and their associated adaptations were locked before scoring either panel. Each panel was scored once. A separate script recounted correct predictions and checked the paired differences and transfer means from the stored predictions. We recorded no deviations from the internal plan. All reported differences use unrounded accuracies.
+We locked 13 classifier checkpoints and their adaptations before the original scoring pass. We checked the counts, paired differences and transfers from archived predictions. Subsequent replays and post hoc tests reused the panels. For Section 9 we verified the original input digests and predictions, used the first 20 daylight batches of training stream 18101 for the synthetic target and repeated the paired bootstrap with the same seed.
 
 ### Use of AI tools
 
-The author used OpenAI Codex to assist with experimental design, software implementation, mathematical analysis, literature review and manuscript drafting.
+The author used OpenAI Codex for experimental design, implementation, analysis, literature review and drafting. A separate AI review by Opus 5.6 proposed linear-light normalization and the daylight-only control and supplied comparison scripts. We reran those checks and extended the normalization comparison to photographs.
 
-### References
+<!-- page -->
+
+## References
 
 [1] Wu, Y. and He, K. (2018). [Group Normalization](https://arxiv.org/pdf/1803.08494). ECCV, Section 3.
 
@@ -590,3 +683,11 @@ The author used OpenAI Codex to assist with experimental design, software implem
 [11] Ben Zaken, E., Goldberg, Y. and Ravfogel, S. (2022). [BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models](https://aclanthology.org/2022.acl-short.1/). ACL.
 
 [12] Ainsworth, S. K., Hayase, J. and Srinivasa, S. (2023). [Git Re-Basin: Merging Models modulo Permutation Symmetries](https://arxiv.org/abs/2209.04836). ICLR.
+
+[13] Wang, D. et al. (2021). [Tent: Fully Test-Time Adaptation by Entropy Minimization](https://arxiv.org/abs/2006.10726). ICLR.
+
+[14] Rad, M., Roth, P. M. and Lepetit, V. (2020). [ALCN: Adaptive Local Contrast Normalization](https://arxiv.org/abs/2004.07945). arXiv:2004.07945.
+
+[15] Saied, Y. and Fleuret, F. (2026). [Normalization Equivariance for Arbitrary Backbones, with Application to Image Denoising](https://arxiv.org/abs/2605.08193). arXiv:2605.08193.
+
+[16] [Common Objects Day and Night (CODaN)](https://github.com/Attila94/CODaN). Dataset and evaluation splits.

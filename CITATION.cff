@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite this research software when using it to reproduce the study."
-title: "Scaling convolutional biases for low-light recognition in frozen classifiers"
+title: "Bias scaling and exposure normalization in frozen image classifiers"
 type: software
 authors:
   - family-names: "Di Croce"
     given-names: "Tony Thomas"
-version: "0.1.0-rc.3"
-abstract: "Reproduction package for a controlled study of first-layer bias scaling, input gain and transfer of channel-specific multipliers under simulated dimming."
+version: "0.1.0-rc.4"
+abstract: "Reproduction package for a controlled study of bias scaling, input gain and exposure normalization under simulated dimming."
 keywords:
   - computer vision
   - illumination

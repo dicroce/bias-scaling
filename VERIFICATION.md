@@ -10,6 +10,10 @@ This is a local reproducibility check by the research assistant involved in the 
 - **Automated tests.** All 13 release tests passed, including checks for changed files, mismatched scores, repeated outputs, missing data, accidental scoring and transfer direction. The numerical tables matched the archived data. Replaying seed 7001 reproduced 280 development counts. The largest first-normalization error in the float64 identity check was approximately 4.62e-14.
 - **Training replay.** All 73 fits reproduced the original parameter tensors exactly, with matching training digests for all 13 seeds. Evaluating the regenerated weights reproduced every archived prediction and the full numerical report. See the [per-seed replication record](experiments/replication.json). Each synthetic seed includes one base CNN, five multiplier fits and a fine-tuned classifier. A single archive holds the seven fits for that seed. The photographic seeds each contain one classifier.
 
+## Post hoc records
+
+The original validation above predates the exposure comparisons. The table checker also compares Tables 7 and 8 with the post hoc JSON records and Table 9 with the captured daylight-only evaluation. The separate posthoc_exposure.py driver reruns those analyses.
+
 ## Expected outcomes
 
 The hand-written rule gained 36.16 percentage points on synthetic shapes and 43.34 points on photographs at 1/64 intensity. The reference changes were 0.00 and -0.28 points. A positive difference indicates higher accuracy for the rule than the unchanged classifier. The [full record](results/SUMMARY.md) gives the other comparisons and limitations.

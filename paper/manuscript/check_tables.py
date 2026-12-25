@@ -1,4 +1,5 @@
 """Cross-check manuscript table values against archived results."""
+import re
 import csv
 import json
 from pathlib import Path
@@ -50,6 +51,30 @@ for row,(size,bias,controlled) in zip(architecture,[
     ("4 × 4 × 64","—","—"),("64","—","—"),("8","8","0")],strict=True):
     assert [v.strip() for v in row[1:]]==[size,bias,controlled]
 
+normalization, paired, daylight, *tables = tables
+for panel, rows in zip(("synthetic","photo"),(normalization[:2],normalization[2:]),strict=True):
+    record = json.loads((root/f"evidence/posthoc/{panel}.json").read_text())
+    for key in ("original","rule","clipped","gain"):
+        assert all(abs(a-b)<1e-9 for a,b in zip(record["scores"][key]["mean"],
+                   method_values(panel,key),strict=True))
+    for row,key in zip(rows,("encoded","linear"),strict=True):
+        check(row,record["scores"][key]["mean"])
+    if panel == "synthetic":
+        gap=record["comparisons"]["linear-channel"]
+        assert len(paired)==4
+        for j,row in enumerate(paired):
+            check(row,[gap["mean"][j],gap["interval"][0][j],gap["interval"][1][j],gap["wins"][j]])
+
+log=(root/"evidence/posthoc/daylight.txt").read_text().splitlines()
+def refit(label,offset=0):
+    index=next(i for i,line in enumerate(log) if line.startswith(label))
+    return list(map(float,re.search(r"day +([0-9.]+) +1/8 +[0-9.]+ +1/64 +([0-9.]+)",log[index+offset]).groups()))
+check(daylight[0], [*method_values("synthetic","original")[0:3:2],*refit("original + linear norm")])
+for row,label in zip(daylight[1:],["archived 3-exposure: static","daylight-only fit: static",
+        "archived 3-exposure: channel","daylight-only fit: channel","daylight-only fine-tune"],strict=True):
+    assert "+ linear norm" in log[next(i for i,t in enumerate(log) if t.startswith(label))+1]
+    check(row,[*refit(label),*refit(label,1)])
+
 methods = [("8D",k) for k in ("original","quarter","constant","dynamic","learned")]
 methods += [("8F",k) for k in ("triple","wide","channel")]
 for row,(exp,k) in zip(tables[0],methods,strict=True):
@@ -66,4 +91,4 @@ for row,k in zip(tables[2],["fog","blur","noise","occlusion","mean","day"],stric
     check(row,[float(r["mean"]) for r in data if r["condition"]==k])
 for row,d in zip(tables[4],read("manuscript/seed_intervals.csv"),strict=True):
     check(row,[float(d[j]) for j in ("mean","lower","upper")])
-print("All numerical tables matched archived means and interval file.")
+print("Checked development, locked validation and post hoc tables against their records.")

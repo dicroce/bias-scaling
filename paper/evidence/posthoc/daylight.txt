@@ -1,0 +1,18 @@
+input digest match True
+targets 0.10771150887012482 0.3325099050998688
+refit seed 8101, max weight diff vs archive: constants 0.0 tuned 7.502920925617218e-05
+archived 3-exposure: static        day 96.33  1/8 97.59  1/64 81.82  mean 91.92  dark range 74.4-87.4
+   + linear norm: static           day 95.85  1/8 95.99  1/64 86.32  mean 92.72  dark range 76.8-92.1
+archived 3-exposure: channel       day 98.59  1/8 98.52  1/64 88.36  mean 95.16  dark range 83.1-92.1
+   + linear norm: channel          day 98.51  1/8 98.48  1/64 93.18  mean 96.72  dark range 87.1-97.0
+daylight-only fit: static          day 98.59  1/8 92.68  1/64 28.80  mean 73.36  dark range 12.9-43.6
+   + linear norm: static           day 98.62  1/8 98.60  1/64 92.72  mean 96.65  dark range 84.1-97.7
+daylight-only fit: channel         day 98.78  1/8 91.29  1/64 23.48  mean 71.18  dark range 12.5-35.3
+   + linear norm: channel          day 98.86  1/8 98.84  1/64 94.05  mean 97.25  dark range 83.9-97.9
+archived fine-tune                 day 99.42  1/8 99.32  1/64 94.27  mean 97.67  dark range 91.8-96.5
+daylight-only fine-tune            day 99.46  1/8 91.53  1/64 17.61  mean 69.53  dark range 12.6-24.3
+   + linear norm                   day 99.50  1/8 99.46  1/64 95.89  mean 98.28  dark range 89.5-98.8
+original + linear norm             day 97.57  1/8 97.46  1/64 93.17  mean 96.07  dark range 85.5-96.0
+norm-channel mean per seed [ 1.67 -1.7   0.75  2.01  2.4   0.1   2.71 -0.56  0.19  1.53]
+dark [ 5.1  -3.44  3.75  8.44  8.65  5.05  9.43  2.19  2.14  6.77]
+norm-tuned dark [ 2.4  -7.14 -1.25  0.62 -3.85  0.42 -3.12 -2.14  0.57  2.55]

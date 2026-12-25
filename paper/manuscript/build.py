@@ -1,4 +1,4 @@
-﻿"""Typeset the Markdown manuscript with ReportLab. Run from the project root."""
+"""Typeset the Markdown manuscript with ReportLab. Run from the project root."""
 from pathlib import Path
 import re
 from functools import lru_cache
@@ -118,7 +118,7 @@ def build():
         c.setStrokeColor(HexColor("#b8ccca"))
         c.line(L,746,W-L,746)
         c.line(L,46,W-L,46)
-        c.drawString(L,30,"Scaling convolutional biases in frozen classifiers")
+        c.drawString(L,30,"Bias scaling and exposure normalization in frozen classifiers")
         c.drawRightString(W-L,30,f"{i}    /    {len(pages)}")
         scale=1.
         while page(None,src,scale)<52:
