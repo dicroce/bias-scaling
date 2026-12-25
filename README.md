@@ -1,5 +1,7 @@
 # Scaling convolutional biases for low-light recognition in frozen classifiers
 
+Tony Thomas Di Croce
+
 [Paper (PDF)](paper/PAPER.pdf) · [Editable manuscript](paper/PAPER.md) · [Held-out results](results/SUMMARY.md) · [Prospective protocol](experiments/FINAL_VALIDATION.md)
 
 How much of a trained classifier has to change when the image dims? This research package lets a reader check the reported numbers, reproduce the predictions from saved weights, or retrain the models from scratch. It covers the full held-out comparison and the development evidence used in the paper. It is a local release candidate.

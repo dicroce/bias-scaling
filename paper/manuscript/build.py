@@ -47,10 +47,12 @@ def equation(expr):
 
 def page(c,src,scale):
     y=731
-    for t in src.strip().split("\n\n"):
+    for index,t in enumerate(src.strip().split("\n\n")):
         t=t.strip()
         if t.startswith("# "):
-            y=para(c,y,t[2:],"Head",26,28,INK,14)
+            y=para(c,y,t[2:],"Head",26,28,INK,6)
+        elif index == 1 and src.strip().startswith("# "):
+            y=para(c,y,t,"Label",13,15,MUTED,10)
         elif t.startswith("## "):
             y=para(c,y-1,t[3:],"Head",18,21,TEAL,9)
         elif t.startswith("### "):
@@ -103,7 +105,7 @@ def build():
     pages=(ROOT/"PAPER.md").read_text(encoding="utf-8-sig").split("<!-- page -->")
     c=Canvas(str(ROOT/"PAPER.pdf"),pagesize=(W,H),invariant=1)
     c.setTitle(pages[0].splitlines()[0][2:])
-    c.setAuthor("")
+    c.setAuthor(pages[0].strip().split("\n\n")[1].strip())
     for i,src in enumerate(pages,1):
         c.bookmarkPage(str(i))
         c.addOutlineEntry(src.strip().splitlines()[0].lstrip("# "),str(i))

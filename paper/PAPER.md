@@ -1,5 +1,7 @@
 # Scaling convolutional biases for low-light recognition in frozen classifiers
 
+Tony Thomas Di Croce
+
 ## Abstract
 
 Can a frozen classifier recover recognition when the image dims but its learned biases stay fixed? We scaled the first convolution’s biases using the strength of its response to each image. At 1/64 intensity, accuracy on held-out synthetic shapes rose from 19.11% to 55.28% across ten classifiers, with daylight accuracy unchanged at 97.41%. On digitally dimmed CIFAR-10 photographs, accuracy rose from 15.07% to 58.41% across three classifiers. Amplifying the input using the same measurement achieved nearly identical accuracy on both tasks.
